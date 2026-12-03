@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Leonida Arc B580 Studio v2.0</title>
+<style>
+  :root { --bg:#0b0f17; --card:#131a27; --border:#1f2a3d; --accent:#2ea8ff; --text:#e6edf7; --muted:#8b9bb4; }
+  * { box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); padding:16px; }
+  .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .title h1 { margin:0; font-size:20px; color:var(--accent); }
+  .title p { margin:2px 0 0; font-size:12px; color:var(--muted); }
+  .badges { display:flex; gap:8px; flex-wrap:wrap; }
+  .badge { padding:4px 10px; border-radius:999px; font-size:11px; background:#162235; border:1px solid #284266; color:#7cc4ff; }
+  .badge.ok { border-color:#1c6b4d; background:#102b22; color:#4ee6a8; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:8px; }
+  .tab { background:#111723; border:1px solid var(--border); color:var(--muted); padding:7px 14px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; }
+  .tab.active { background:#182842; border-color:var(--accent); color:#fff; }
+  .panel { display:none; }
+  .panel.active { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .panel.two { grid-template-columns:repeat(2,1fr); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  .card h3 { margin:0 0 12px; font-size:12px; color:var(--accent); text-transform:uppercase; }
+  .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12px; gap:8px; }
+  select, input[type="text"] { background:#0c111b; color:#fff; border:1px solid #293852; border-radius:6px; padding:5px 8px; font-size:12px; }
+  input[type="text"] { width:100%; }
+  .path-box { display:flex; gap:6px; margin-bottom:8px; }
+  .btn-sm { background:#1b2638; border:1px solid #2f4363; color:#d8e6fa; padding:5px 10px; border-radius:6px; cursor:pointer; font-size:11px; white-space:nowrap; }
+  .seg { display:flex; background:#0c111b; border-radius:6px; padding:2px; border:1px solid #293852; }
+  .seg button { border:none; background:transparent; color:var(--muted); padding:4px 10px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:600; }
+  .seg button.active { background:var(--accent); color:#04111f; }
+  .actions { display:flex; gap:8px; margin:12px 0; flex-wrap:wrap; }
+  .btn { border:none; border-radius:8px; padding:10px 16px; font-size:12px; font-weight:700; cursor:pointer; color:#fff; background:#1c273b; border:1px solid #2d3f5e; }
+  .btn.primary { background:linear-gradient(135deg,#1d8fe1,#2bb8ff); color:#041322; border:none; flex:1; min-width:210px; }
+  .btn.warn { border-color:#6b4e16; background:#2a200d; color:#ffd073; }
+  .btn.danger { border-color:#6e212b; background:#2b1116; color:#ff808d; }
+  .console { background:#070a10; border:1px solid var(--border); border-radius:8px; padding:10px; height:175px; overflow-y:auto; font-family:Consolas,monospace; font-size:11px; color:#8fd3ff; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="title">
+    <h1>LEONIDA ARC B580 STUDIO <span style="font-size:12px;color:#00d285;">v2.0 VI-EDITION</span></h1>
+    <p>Intel Battlemage (Xe2) • Ryzen 5 5600X • Cache Locator • Build &amp; Patch Manager</p>
+  </div>
+  <div class="badges">
+    <span id="b_exe" class="badge">Engine: ...</span>
+    <span id="b_cache" class="badge">Cache: ...</span>
+    <span id="b_xess" class="badge">XeSS: ...</span>
+    <span id="b_fg" class="badge">2x FG: ...</span>
+  </div>
+</div>
+<div class="tabs">
+  <button class="tab active" onclick="showTab('launch',this)">🎮 Launch &amp; Graphics</button>
+  <button class="tab" onclick="showTab('paths',this)">📁 Cache &amp; Build Locator</button>
+  <button class="tab" onclick="showTab('patch',this)">🔄 Patch Updater</button>
+  <button class="tab" onclick="showTab('diag',this)">📊 VI Diagnostics &amp; Logs</button>
+</div>
+<div id="tab_launch" class="panel active">
+  <div class="card">
+    <h3>Console &amp; Display</h3>
+    <div class="row"><label>Xbox Target</label>
+      <div class="seg"><button id="c_s" class="active" onclick="setConsole('series-s')">Series S</button><button id="c_x" onclick="setConsole('series-x')">Series X</button></div>
+    </div>
+    <div class="row"><label>Resolution</label>
+      <select id="res_mode"><option value="lowest_540">Dynamic 540p–720p (Best)</option><option value="lowest_720">Dynamic 720p–900p</option><option value="1080">Native 1080p</option></select>
+    </div>
+    <div class="row"><label>FPS Cap</label>
+      <select id="fps"><option value="120">120 FPS (For 2x FG)</option><option value="60">60 FPS</option><option value="30">30 FPS Locked</option></select>
+    </div>
+    <div class="row"><label>Fullscreen</label><input type="checkbox" id="fullscreen"></div>
+  </div>
+  <div class="card">
+    <h3>Intel Arc B580 (Xe2) &amp; Scrub</h3>
+    <div class="row"><label>Intel XeSS Upscaler</label>
+      <select id="xess_mode"><option value="quality">XeSS Quality (Xe2)</option><option value="balanced">XeSS Balanced</option><option value="off">Off</option></select>
+    </div>
+    <div class="row"><label>In-Engine 2x FrameGen</label><input type="checkbox" id="framegen"></div>
+    <div class="row"><label>NaN / Image Store Scrub</label>
+      <select id="nan_scrub_mode"><option value="2">Mode 2 (All Image Stores)</option><option value="1">Mode 1 (Standard)</option><option value="0">Off</option></select>
+    </div>
+    <div class="row"><label>+Infinity → 0.0</label><input type="checkbox" id="inf_zero" checked></div>
+    <div class="row"><label>Record Pipeline Book</label><input type="checkbox" id="pipeline_book" checked></div>
+  </div>
+  <div class="card">
+    <h3>Lighting &amp; Threads</h3>
+    <div class="row"><label>Sun Glare Cap (<span id="v_ref">0.45</span>)</label><input type="range" id="reflect_most" min="0.05" max="1.0" step="0.05" value="0.45" oninput="v_ref.textContent=this.value"></div>
+    <div class="row"><label>Indoor Floor (<span id="v_flr">0.08</span>)</label><input type="range" id="ambient_floor" min="0.00" max="0.40" step="0.02" value="0.08" oninput="v_flr.textContent=this.value"></div>
+    <div class="row"><label>Air Dust (<span id="v_air">3.0</span>)</label><input type="range" id="ambient_alpha" min="0.0" max="5.0" step="0.5" value="3.0" oninput="v_air.textContent=this.value"></div>
+    <div class="row"><label>Worker Threads</label>
+      <select id="threads"><option value="6">6 Threads</option><option value="4">4 Threads</option><option value="2">2 Threads (Safe)</option></select>
+    </div>
+    <div class="row"><label>Auto-Backup Save</label><input type="checkbox" id="auto_backup" checked></div>
+  </div>
+</div>
+
+<div id="tab_paths" class="panel two">
+  <div class="card">
+    <h3>📁 Shader &amp; Pipeline Cache Locator</h3>
+    <div class="row"><label>Detected Caches</label><select id="cache_select" onchange="cache_dir.value=this.value;saveCfg()"></select></div>
+    <div class="path-box"><input type="text" id="cache_dir"><button class="btn-sm" onclick="browse('folder','cache_dir')">Browse...</button><button class="btn-sm" onclick="post('/open_cache')">Open</button></div>
+    <div class="row"><label>Cache Status</label><span id="cache_info" style="color:#4ee6a8;font-weight:600;">Scanning...</span></div>
+    <button class="btn-sm" onclick="saveCfg()">💾 Save Cache Path</button>
+  </div>
+  <div class="card">
+    <h3>🎮 Game &amp; Engine Build Locations</h3>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Xbox Game Executable (game_scarlett_master.exe)</div>
+    <div class="path-box"><input type="text" id="game_exe"><button class="btn-sm" onclick="browse('file','game_exe')">Browse...</button></div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Leonida Engine Build Root (contains d3d12/)</div>
+    <div class="path-box"><input type="text" id="build_root"><button class="btn-sm" onclick="browse('folder','build_root')">Browse...</button></div>
+    <button class="btn-sm" onclick="saveCfg()">💾 Save Build Locations</button>
+  </div>
+</div>
+
+<div id="tab_patch" class="panel two">
+  <div class="card">
+    <h3>🔄 Upstream Patch Checker (ProjectLeonida/mandy)</h3>
+    <p style="font-size:12px;color:var(--muted);margin-top:0;">Fetch latest commits and Intel Arc / DXIL updates from GitHub.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn warn" onclick="post('/check_patch')">🔍 Check Latest Commits</button><button class="btn" onclick="post('/open_repo')">🌐 Open GitHub Repo</button></div>
+  </div>
+  <div class="card">
+    <h3>⚙️ Download Patch &amp; Rebuild Release</h3>
+    <p style="font-size:12px;color:var(--muted);margin-top:0;">Downloads latest source into your Build Root and builds <code>leonida.exe --release</code>.</p>
+    <button class="btn primary" onclick="post('/update_build',gatherCfg())">⬇ Download Latest Patch &amp; Build Release</button>
+  </div>
+</div>
+
+<div id="tab_diag" class="panel two">
+  <div class="card">
+    <h3>📊 VI-Style Runtime Diagnostics</h3>
+    <div class="row"><label>Enable F9 Frame Capture (-Capture)</label><input type="checkbox" id="capture_f9"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn-sm" onclick="post('/view_logs')">📜 View Crash &amp; Runtime Logs</button>
+      <button class="btn-sm" onclick="post('/tdr_fix')">🛡️ Apply Windows TDR 20s Fix</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>💾 Save Data &amp; Process Control</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-sm" onclick="post('/backup')">💾 Backup Save Now</button>
+      <button class="btn-sm" onclick="post('/restore')">⏪ Restore Latest Save</button>
+      <button class="btn-sm" style="border-color:#6e212b;color:#ff808d;" onclick="post('/stop')">⛔ Force Stop Process</button>
+    </div>
+  </div>
+</div>
+<div class="actions">
+  <button class="btn primary" onclick="post('/launch',gatherCfg())">▶ LAUNCH LEONIDA (ARC B580)</button>
+  <button class="btn warn" onclick="post('/warm',gatherCfg())">⚡ Pre-Compile Shaders &amp; Pipelines</button>
+  <button class="btn" style="border-color:#1c6b4d;background:#102b22;color:#4ee6a8;" onclick="post('/update_build',gatherCfg())">🔄 1-Click Update &amp; Build</button><button class="btn" onclick="post('/backup')">💾 Backup Save</button>
+  <button class="btn danger" onclick="post('/stop')">⛔ Stop</button>
+</div>
+<div id="console" class="console"></div>
+<script>
+let ct='series-s',init=false;
+function showTab(n,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));el.classList.add('active');document.getElementById('tab_'+n).classList.add('active');}
+function setConsole(v){ct=v;c_s.classList.toggle('active',v==='series-s');c_x.classList.toggle('active',v==='series-x');}
+function gatherCfg(){return{build_root:build_root.value,game_exe:game_exe.value,cache_dir:cache_dir.value,console:ct,res_mode:res_mode.value,fps:+fps.value,fullscreen:fullscreen.checked,xess_mode:xess_mode.value,framegen:framegen.checked,nan_scrub_mode:nan_scrub_mode.value,inf_zero:inf_zero.checked,store_inf_zero:inf_zero.checked,pipeline_book:pipeline_book.checked,capture_f9:capture_f9.checked,threads:threads.value,auto_backup:auto_backup.checked,reflect_most:reflect_most.value,ambient_floor:ambient_floor.value,ambient_alpha:ambient_alpha.value};}
+async function post(u,b={}){return await(await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();}
+function saveCfg(){post('/save_cfg',gatherCfg());}
+async function browse(m,id){const r=await post('/browse',{mode:m,initial:document.getElementById(id).value});if(r.path){document.getElementById(id).value=r.path;saveCfg();}}
+async function poll(){try{const s=await(await fetch('/status')).json();if(!init&&s.cfg){init=true;const c=s.cfg;setConsole(c.console||'series-s');['build_root','game_exe','cache_dir','res_mode','fps','xess_mode','nan_scrub_mode','threads','reflect_most','ambient_floor','ambient_alpha'].forEach(k=>{if(document.getElementById(k)&&c[k]!==undefined)document.getElementById(k).value=c[k];});['fullscreen','framegen','inf_zero','pipeline_book','capture_f9','auto_backup'].forEach(k=>{if(document.getElementById(k)&&c[k]!==undefined)document.getElementById(k).checked=!!c[k];});v_ref.textContent=reflect_most.value;v_flr.textContent=ambient_floor.value;v_air.textContent=ambient_alpha.value;}if(s.caches&&cache_select.options.length!==s.caches.length){cache_select.innerHTML=s.caches.map(p=>`<option value="${p}" ${p===cache_dir.value?'selected':''}>${p.split('\\').pop()} (${p})</option>`).join('');}const cs=s.cs||{};cache_info.textContent=cs.exists?`${cs.gb} GB • ${cs.sh} Shaders • Book: ${cs.bk?'Ready':'Pending'}`:'New Cache Folder';b_exe.textContent=s.exe?'Engine: Ready':'Engine: Missing';b_exe.className='badge'+(s.exe?' ok':'');b_cache.textContent=`Cache: ${cs.gb||0} GB`;b_cache.className='badge'+(cs.exists?' ok':'');b_xess.textContent=s.xess?'XeSS: Installed':'XeSS: Missing';b_xess.className='badge'+(s.xess?' ok':'');b_fg.textContent=s.ffx?'2x FG: Ready':'2x FG: Missing';b_fg.className='badge'+(s.ffx?' ok':'');const box=document.getElementById('console');const ab=box.scrollHeight-box.scrollTop<=box.clientHeight+30;box.textContent=(s.logs||[]).join('\n');if(ab)box.scrollTop=box.scrollHeight;}catch(e){}}
+setInterval(poll,1200);poll();
+</script>
+</body>
+</html>

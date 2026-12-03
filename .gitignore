@@ -1,0 +1,11 @@
+﻿target/
+*.exe
+*.dll
+*.rpf
+*.bin
+*.zip
+*.log
+cache*/
+SaveBackups/
+studio_config.json
+__pycache__/
